@@ -1,0 +1,221 @@
+.student-profile .student-attendance-panel {
+  border: 1px solid #d9e2ed;
+  border-radius: 12px;
+  background: white;
+  padding: 20px;
+  box-shadow: 0 1px 2px #12294b12;
+}
+.student-profile .student-attendance-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #456080;
+  text-transform: uppercase;
+}
+.student-attendance-ring {
+  width: 116px;
+  height: 116px;
+  padding: 12px;
+  border-radius: 50%;
+}
+.student-attendance-ring > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: white;
+}
+.student-attendance-ring strong {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.student-attendance-ring span {
+  font-size: 8px;
+  text-transform: uppercase;
+}
+.student-attendance-workspace .attendance-monthly-card {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: visible;
+  gap: 0;
+  padding: 0;
+}
+.student-attendance-workspace .attendance-report-heading {
+  display: none;
+}
+.student-attendance-workspace .attendance-report-body {
+  padding: 0;
+}
+.student-attendance-workspace .attendance-report-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.student-attendance-workspace .attendance-report-fields {
+  flex: 1;
+  min-width: min(100%, 400px);
+  border: 0;
+  padding: 0;
+  gap: 12px;
+}
+.student-attendance-workspace .attendance-report-actions button {
+  height: 36px;
+  font-size: 12px;
+}
+.student-attendance-workspace .attendance-workflow-tabs {
+  display: inline-flex;
+  width: auto;
+  padding: 3px;
+  gap: 3px;
+  background: white;
+  border-radius: 8px;
+}
+.student-attendance-workspace .attendance-workflow-tab {
+  padding: 8px 12px;
+  font-size: 12px;
+  gap: 8px;
+}
+.student-attendance-workspace .attendance-workflow-tab span > span + span {
+  display: none;
+}
+.student-attendance-workspace .attendance-workflow-tab svg {
+  width: 16px;
+  height: 16px;
+}
+.student-profile > div > div > h2 {
+  font-size: 22px;
+}
+.student-profile .student-attendance-workspace {
+  min-width: 0;
+}
+.student-profile .student-attendance-workspace .attendance-tabs-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid #d9e2ed;
+  border-radius: 12px 12px 0 0;
+  background: #fff;
+}
+.student-profile .student-attendance-workspace .attendance-year-bar label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.student-profile .student-attendance-workspace .attendance-year-bar select {
+  width: 154px;
+  height: 36px;
+}
+.student-profile .student-attendance-workspace [role="tabpanel"] {
+  margin-top: 0;
+}
+.student-profile .attendance-management.student-attendance-workspace .attendance-report-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  flex-direction: row;
+  align-items: end;
+  gap: 14px;
+  padding: 14px 16px;
+  margin: 0 0 16px;
+  border: 1px solid #d9e2ed;
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: #fff;
+}
+.student-profile .student-attendance-workspace .attendance-report-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-width: 0;
+  width: 100%;
+  gap: 12px;
+  background: transparent;
+}
+.student-profile .student-attendance-workspace .attendance-report-fields :is(input, select) {
+  height: 36px;
+  min-width: 0;
+  width: 100%;
+}
+.student-profile .student-attendance-workspace .attendance-report-actions {
+  justify-content: flex-start;
+  gap: 6px;
+}
+.student-profile .student-attendance-workspace .attendance-workflow-tabs {
+  border: 0;
+  background: #f1f5f9;
+}
+.student-profile .student-attendance-workspace .attendance-workflow-tab[data-state="active"] {
+  color: #084dc4;
+  background: white;
+  box-shadow: 0 1px 3px #12294b1a;
+}
+.student-profile .student-attendance-cards {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+.student-attendance-rate-content {
+  min-height: 140px;
+}
+.student-attendance-ring {
+  flex-shrink: 0;
+}
+.student-attendance-outcomes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+}
+.student-attendance-outcomes > div:not(.student-attendance-total) {
+  padding: 10px 12px;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+.student-attendance-total {
+  grid-column: 1 / -1;
+}
+@media (max-width: 1200px) {
+  .student-profile .attendance-management.student-attendance-workspace .attendance-report-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .student-profile .student-attendance-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .student-profile .student-attendance-workspace .attendance-report-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .student-profile .student-attendance-workspace .attendance-tabs-heading {
+    padding: 12px;
+  }
+  .student-profile .student-attendance-workspace .attendance-year-bar {
+    width: 100%;
+  }
+  .student-profile .student-attendance-workspace .attendance-year-bar label {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .student-attendance-outcomes {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .student-attendance-outcomes > div:not(.student-attendance-total) {
+    padding: 10px 8px;
+  }
+  .student-attendance-workspace .attendance-report-actions {
+    gap: 6px;
+  }
+  .student-attendance-workspace .attendance-report-actions button {
+    font-size: 11px;
+    padding-inline: 9px;
+  }
+  .student-profile .student-attendance-panel {
+    padding: 16px;
+  }
+}
