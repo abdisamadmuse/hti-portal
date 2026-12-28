@@ -1,13 +1,22 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, GraduationCap, Loader2, LockKeyhole, UserRound } from "lucide-react";
+import {
+  ArrowRight,
+  MapPin,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  Loader2,
+  LockKeyhole,
+  UserRound,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { getStoredUser, login } from "@/lib/auth";
 import { homeForRole } from "@/lib/rbac";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -41,117 +50,106 @@ export function LoginPage() {
   }, [navigate]);
 
   return (
-    <main className="grid min-h-screen bg-background lg:grid-cols-2">
-      <section className="dashboard-hero relative isolate flex flex-col justify-between overflow-hidden p-8 text-white lg:p-14">
+    <main
+      className="relative isolate grid min-h-svh overflow-hidden bg-[#001d2c] text-white lg:grid-cols-[56%_44%]"
+      style={{
+        backgroundImage:
+          "radial-gradient(ellipse at 82% 22%, #008b7c 0%, transparent 32%), radial-gradient(ellipse at 67% 60%, #00545a, transparent 62%)",
+      }}
+    >
+      <img
+        src="/campus-blueprint.png"
+        alt=""
+        className="pointer-events-none absolute bottom-0 -left-[5%] -z-10 w-[145%] max-w-none mix-blend-screen opacity-70 lg:w-[88%] lg:max-h-[59%] lg:opacity-90"
+      />
+      <section className="flex flex-col items-center pt-8 lg:items-start lg:py-[4vh] lg:pl-[4.5vw]">
         <div className="flex items-center gap-3">
-          <div className="rounded-2xl border border-white/20 bg-white/10 p-3">
-            <GraduationCap className="h-7 w-7" />
-          </div>
-          <div>
-            <p className="text-lg font-semibold tracking-tight">HTI Connect</p>
-            <p className="text-xs text-white/60">Hargeisa Technical Institute</p>
+          <GraduationCap strokeWidth={1.4} className="size-11 lg:size-14" />
+          <div className="border-l border-white/40 pl-3">
+            <p className="text-xl font-bold tracking-tight lg:text-2xl">HTI Connect</p>
+            <p className="text-sm text-slate-200">Hargeisa Technical Institute</p>
           </div>
         </div>
-        <div className="hidden py-12 lg:block lg:py-24">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-200">
-            One workspace. Every learner.
+        <div className="hidden lg:mt-[8vh] lg:block">
+          <p className="text-[min(4.1vw,8vh)] font-bold leading-[1.1] tracking-tight">
+            Great education starts <span className="block text-teal-300">with connection.</span>
           </p>
-          <h1 className="mt-5 max-w-lg text-4xl font-semibold leading-tight tracking-tight lg:text-5xl">
-            Great education starts with connection.
-          </h1>
-          <p className="mt-6 max-w-md text-base leading-8 text-white/70">
-            Bring your students, teachers, and academic operations together. More clarity for your
-            team. More possibilities for every student.
+          <p className="mt-4 text-[1.38vw] text-slate-200">
+            Manage students, attendance and academics in one place.
           </p>
-          <div className="mt-8 flex flex-wrap gap-2">
-            {["Student profiles", "Attendance", "Academics"].map((label) => (
-              <span
-                key={label}
-                className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs text-white/80"
-              >
-                {label}
-              </span>
-            ))}
-          </div>
         </div>
-        <p className="hidden text-xs text-white/50 lg:block">
-          Hargeisa, Somaliland · Institute management portal
+        <p className="mt-auto hidden items-center gap-2 pt-64 text-sm lg:flex">
+          <MapPin size={18} />
+          Hargeisa, Somaliland
         </p>
       </section>
-      <div className="flex items-center justify-center p-6 py-12 sm:p-12">
-        <Card className="w-full max-w-md border-0 bg-transparent shadow-none">
-          <CardHeader className="items-center text-center">
-            <div className="mb-2 rounded-2xl bg-primary p-3 text-primary-foreground">
-              <GraduationCap className="h-8 w-8" />
+      <section className="flex items-center justify-center px-4 pt-8 pb-[32vw] sm:pb-32 lg:py-10 lg:pr-[4vw]">
+        <div className="w-full max-w-[540px] rounded-3xl border border-teal-100/45 bg-linear-to-br from-[#104754]/70 to-[#001e2d]/90 p-6 shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-10 xl:p-12">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl xl:text-[42px]">
+            Welcome back
+          </h1>
+          <p className="mt-2 mb-8 text-slate-200 sm:text-lg">Sign in to your HTI workspace.</p>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="login-identifier">Email or phone</Label>
+              <div className="relative">
+                <UserRound className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-teal-50" />
+                <Input
+                  id="login-identifier"
+                  type="text"
+                  autoComplete="username"
+                  required
+                  autoFocus
+                  value={identifier}
+                  onChange={(event) => setIdentifier(event.target.value)}
+                  className="h-13 rounded-xl border-teal-300/40 bg-[#001c29]/75 text-white placeholder:text-slate-300 focus-visible:ring-teal-300 md:text-base pl-11"
+                  placeholder="Enter your email or phone"
+                />
+              </div>
             </div>
-            <CardTitle className="text-3xl">Welcome to your workspace</CardTitle>
-            <CardDescription className="mt-2 leading-6">
-              Sign in with your registered email or phone number to continue.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="login-identifier">Email or phone</Label>
-                <div className="relative">
-                  <UserRound className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="login-identifier"
-                    type="text"
-                    autoComplete="username"
-                    required
-                    autoFocus
-                    value={identifier}
-                    onChange={(event) => setIdentifier(event.target.value)}
-                    className="pl-9"
-                    placeholder="admin@hti.com or 0630000000"
-                  />
-                </div>
+            <div className="space-y-2">
+              <Label htmlFor="login-password">Password</Label>
+              <div className="relative">
+                <LockKeyhole className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-teal-50" />
+                <Input
+                  id="login-password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className="h-13 rounded-xl border-teal-300/40 bg-[#001c29]/75 text-white placeholder:text-slate-300 focus-visible:ring-teal-300 md:text-base pl-11 pr-12"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-1 top-1/2 size-11 -translate-y-1/2 hover:bg-white/10 hover:text-white"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  <span className="sr-only">{showPassword ? "Hide" : "Show"} password</span>
+                </Button>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="login-password">Password</Label>
-                <div className="relative">
-                  <LockKeyhole className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="login-password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="current-password"
-                    required
-                    minLength={6}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    className="px-9"
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute right-0 top-0"
-                    onClick={() => setShowPassword((visible) => !visible)}
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    <span className="sr-only">{showPassword ? "Hide" : "Show"} password</span>
-                  </Button>
-                </div>
-              </div>
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={isSubmitting || !identifier.trim() || password.length < 6}
-              >
-                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isSubmitting ? "Signing in..." : "Sign in"}
-              </Button>
-            </form>
-            <Button asChild variant="outline" className="mt-4 w-full text-primary">
-              <Link to="/student-results">
-                <GraduationCap />
-                View Student Results
-              </Link>
+            </div>
+            <Button
+              type="submit"
+              className="h-14 w-full rounded-xl bg-teal-300 text-lg font-bold text-[#002432] hover:bg-teal-200 disabled:opacity-90"
+              disabled={isSubmitting || !identifier.trim() || password.length < 6}
+            >
+              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isSubmitting ? (
+                "Signing in..."
+              ) : (
+                <>
+                  Sign in <ArrowRight />
+                </>
+              )}
             </Button>
-          </CardContent>
-        </Card>
-      </div>
+          </form>
+        </div>
+      </section>
     </main>
   );
 }
