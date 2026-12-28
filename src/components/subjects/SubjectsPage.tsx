@@ -93,6 +93,7 @@ export function SubjectsPage() {
   const [form, setForm] = useState<Form>(empty);
   const [search, setSearch] = useState(""),
     [typeFilter, setTypeFilter] = useState("all"),
+    [departmentFilter, setDepartmentFilter] = useState("all"),
     [statusFilter, setStatusFilter] = useState("all"),
     [page, setPage] = useState(1),
     [pageSize, setPageSize] = useState(10);
@@ -195,6 +196,7 @@ export function SubjectsPage() {
       .includes(search.toLowerCase());
     return (
       matchesSearch &&
+      (departmentFilter === "all" || String(idOf(item.departmentId)) === departmentFilter) &&
       (typeFilter === "all" || item.subjectType === typeFilter) &&
       (statusFilter === "all" || String(item.isActive) === statusFilter)
     );
@@ -233,6 +235,25 @@ export function SubjectsPage() {
           }}
           placeholder="Search subject, code or department..."
         >
+          <Select
+            value={departmentFilter}
+            onValueChange={(value) => {
+              setDepartmentFilter(value);
+              resetPage();
+            }}
+          >
+            <SelectTrigger aria-label="Filter by department" className="w-[200px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All departments</SelectItem>
+              {departments.map((item) => (
+                <SelectItem key={idOf(item)} value={String(idOf(item))}>
+                  {item.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Select
             value={typeFilter}
             onValueChange={(value) => {
