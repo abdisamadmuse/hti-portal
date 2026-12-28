@@ -158,7 +158,6 @@ export function AppSidebar({ user }: { user: AuthUser }) {
                           ["/results/report-cards", "Report Cards"],
                         ] as const)
                       : ([
-                          ["/exams/dashboard", "Exam Dashboard"],
                           ["/exams/manage", "Manage Exams"],
                           ["/exams/subjects", "Exam Subjects"],
                           ["/exams/marks-entry", "Marks Entry"],

@@ -42,7 +42,6 @@ import { canAccessPath, homeForRole } from "@/lib/rbac";
 const TITLES: Record<string, string> = {
   "/": "Dashboard",
   "/academic-years": "Academic Years",
-  "/exams/dashboard": "Exam Dashboard",
   "/exams/review": "Review & Publish",
   "/results/term": "Term Results",
   "/results/report-cards": "Report Cards",
