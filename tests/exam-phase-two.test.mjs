@@ -214,3 +214,11 @@ test("Assessment headings reflect combined, separate and mixed marks", () => {
   assert.equal(maximumLabel("theoryMaxMarks", false), "Exam Maximum Marks");
   assert.equal(maximumLabel("theoryMaxMarks", true), "Theory Maximum Marks");
 });
+
+test("Class 40 uses subject eligibility independently of teacher assignments", () => {
+  const formTwo = { id: 40, departmentId: { id: 5 } };
+  assert(cfg.subjectAppliesToClass(general, formTwo));
+  assert(cfg.subjectAppliesToClass(core, formTwo));
+  assert(!cfg.subjectAppliesToClass({ ...core, departmentId: 8 }, formTwo));
+  assert(cfg.subjectAppliesToClass({ ...core, isActive: false }, formTwo));
+});

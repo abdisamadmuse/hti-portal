@@ -98,14 +98,12 @@ export function differentMode(saved: unknown, requested: Settings) {
     !!saved.hasPractical !== !!requested.hasPractical
   );
 }
+export const subjectAppliesToClass = (s: Subject, c: SchoolClass) =>
+  s.subjectType === "General" ||
+  (s.subjectType === "Core" && !!id(c.departmentId) && id(s.departmentId) === id(c.departmentId));
+
 export const eligible = (s: Subject, c: SchoolClass, year: number) =>
-  !!s.isActive &&
-  !!c.isActive &&
-  id(c.academicYearId) === year &&
-  (s.subjectType === "General" ||
-    (s.subjectType === "Core" &&
-      !!id(c.departmentId) &&
-      id(s.departmentId) === id(c.departmentId)));
+  !!s.isActive && !!c.isActive && id(c.academicYearId) === year && subjectAppliesToClass(s, c);
 export function summary(list: ExamSubject[]) {
   const active = list.filter((a) => a.isActive);
   return {

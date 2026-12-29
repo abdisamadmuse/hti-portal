@@ -3,6 +3,7 @@ import { marksColumns } from "@/lib/exam-assessment";
 import {
   combinedMaximum,
   combinedSettings,
+  subjectAppliesToClass,
   subjectPayload,
   display,
   validate,
@@ -12,7 +13,6 @@ import {
 } from "@/lib/exam-configuration";
 import { ErrorAlert } from "@/components/exam-results/ErrorAlert";
 import { getClasses } from "@/lib/classes-api";
-import { getTeacherAssignments } from "@/lib/teacher-assignments-api";
 import { PageHeading } from "@/components/PageHeading";
 import { LibraryBig as ModuleIcon } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -109,16 +109,7 @@ export function SubjectsPage() {
         belongsToUserDepartment(authUser, item.departmentId)) &&
       (departmentFilter === "all" || String(idOf(item.departmentId)) === departmentFilter),
   );
-  const assignmentsQ = useQuery({
-    queryKey: ["teacher-assignments", "class", classFilter],
-    queryFn: () => getTeacherAssignments({ classId: Number(classFilter) }),
-    enabled: classFilter !== "all",
-  });
-  const assignedSubjects = new Set(
-    list(assignmentsQ.data)
-      .filter((a) => a.isActive && String(idOf(a.classId)) === classFilter)
-      .map((a) => idOf(a.subjectId)),
-  );
+  const selectedClass = classes.find((item) => String(idOf(item)) === classFilter);
   const departmentsQ = useQuery({
     queryKey: ["departments"],
     queryFn: () => apiRequest<ApiListResponse<Department> | Department[]>("/departments"),
@@ -217,8 +208,9 @@ export function SubjectsPage() {
       .includes(search.toLowerCase());
     return (
       matchesSearch &&
-      (classFilter === "all" || assignedSubjects.has(idOf(item))) &&
-      (departmentFilter === "all" || String(idOf(item.departmentId)) === departmentFilter) &&
+      (classFilter === "all"
+        ? departmentFilter === "all" || String(idOf(item.departmentId)) === departmentFilter
+        : selectedClass && subjectAppliesToClass(item, selectedClass)) &&
       (typeFilter === "all" || item.subjectType === typeFilter) &&
       (statusFilter === "all" || String(item.isActive) === statusFilter)
     );
@@ -336,13 +328,15 @@ export function SubjectsPage() {
             </SelectContent>
           </Select>
         </DataTableToolbar>
+        {selectedClass && (
+          <p className="px-4 py-2 text-sm text-muted-foreground">
+            Showing eligible subjects for {selectedClass.name}: general subjects and core subjects
+            from its department.
+          </p>
+        )}
         <CardContent className="p-0">
-          {classFilter !== "all" && assignmentsQ.isError ? (
-            <ErrorAlert error={assignmentsQ.error} />
-          ) : subjectsQ.isPending || (classFilter !== "all" && assignmentsQ.isPending) ? (
+          {subjectsQ.isPending || (classFilter !== "all" && classesQ.isPending) ? (
             <Empty text="Loading subjects..." />
-          ) : classFilter !== "all" && !assignedSubjects.size ? (
-            <Empty text="No active teacher assignments for this class." />
           ) : filteredSubjects.length === 0 ? (
             <Empty
               text={
