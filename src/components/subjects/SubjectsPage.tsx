@@ -11,6 +11,8 @@ import {
   type SubjectForm as Form,
 } from "@/lib/exam-configuration";
 import { ErrorAlert } from "@/components/exam-results/ErrorAlert";
+import { getClasses } from "@/lib/classes-api";
+import { getTeacherAssignments } from "@/lib/teacher-assignments-api";
 import { PageHeading } from "@/components/PageHeading";
 import { LibraryBig as ModuleIcon } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -94,10 +96,29 @@ export function SubjectsPage() {
   const [search, setSearch] = useState(""),
     [typeFilter, setTypeFilter] = useState("all"),
     [departmentFilter, setDepartmentFilter] = useState("all"),
+    [classFilter, setClassFilter] = useState("all"),
     [statusFilter, setStatusFilter] = useState("all"),
     [page, setPage] = useState(1),
     [pageSize, setPageSize] = useState(10);
   const subjectsQ = useQuery({ queryKey: ["subjects"], queryFn: getSubjects });
+  const classesQ = useQuery({ queryKey: ["classes"], queryFn: getClasses });
+  const classes = list(classesQ.data).filter(
+    (item) =>
+      (!authUser ||
+        !isDepartmentScoped(authUser) ||
+        belongsToUserDepartment(authUser, item.departmentId)) &&
+      (departmentFilter === "all" || String(idOf(item.departmentId)) === departmentFilter),
+  );
+  const assignmentsQ = useQuery({
+    queryKey: ["teacher-assignments", "class", classFilter],
+    queryFn: () => getTeacherAssignments({ classId: Number(classFilter) }),
+    enabled: classFilter !== "all",
+  });
+  const assignedSubjects = new Set(
+    list(assignmentsQ.data)
+      .filter((a) => a.isActive && String(idOf(a.classId)) === classFilter)
+      .map((a) => idOf(a.subjectId)),
+  );
   const departmentsQ = useQuery({
     queryKey: ["departments"],
     queryFn: () => apiRequest<ApiListResponse<Department> | Department[]>("/departments"),
@@ -196,6 +217,7 @@ export function SubjectsPage() {
       .includes(search.toLowerCase());
     return (
       matchesSearch &&
+      (classFilter === "all" || assignedSubjects.has(idOf(item))) &&
       (departmentFilter === "all" || String(idOf(item.departmentId)) === departmentFilter) &&
       (typeFilter === "all" || item.subjectType === typeFilter) &&
       (statusFilter === "all" || String(item.isActive) === statusFilter)
@@ -221,6 +243,7 @@ export function SubjectsPage() {
       />
       {subjectsQ.isError && <ErrorAlert error={subjectsQ.error} />}
       {departmentsQ.isError && <ErrorAlert error={departmentsQ.error} />}
+      {classesQ.isError && <ErrorAlert error={classesQ.error} />}
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label="Total Subjects" value={subjects.length} />
         <Stat label="General" value={subjects.filter((x) => x.subjectType === "General").length} />
@@ -239,6 +262,7 @@ export function SubjectsPage() {
             value={departmentFilter}
             onValueChange={(value) => {
               setDepartmentFilter(value);
+              setClassFilter("all");
               resetPage();
             }}
           >
@@ -250,6 +274,31 @@ export function SubjectsPage() {
               {departments.map((item) => (
                 <SelectItem key={idOf(item)} value={String(idOf(item))}>
                   {item.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={classFilter}
+            onValueChange={(value) => {
+              setClassFilter(value);
+              resetPage();
+            }}
+          >
+            <SelectTrigger aria-label="Filter by class" className="w-[200px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All classes</SelectItem>
+              {classes.map((item) => (
+                <SelectItem key={idOf(item)} value={String(idOf(item))}>
+                  {[
+                    item.name,
+                    item.shift,
+                    typeof item.academicYearId === "object" && item.academicYearId?.name,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -288,8 +337,12 @@ export function SubjectsPage() {
           </Select>
         </DataTableToolbar>
         <CardContent className="p-0">
-          {subjectsQ.isPending ? (
+          {classFilter !== "all" && assignmentsQ.isError ? (
+            <ErrorAlert error={assignmentsQ.error} />
+          ) : subjectsQ.isPending || (classFilter !== "all" && assignmentsQ.isPending) ? (
             <Empty text="Loading subjects..." />
+          ) : classFilter !== "all" && !assignedSubjects.size ? (
+            <Empty text="No active teacher assignments for this class." />
           ) : filteredSubjects.length === 0 ? (
             <Empty
               text={
