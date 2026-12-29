@@ -18,3 +18,8 @@ export const updateExamSubject = (id: number, payload: ExamSubjectUpdate) =>
   });
 export const deleteExamSubject = (id: number) =>
   apiRequest<{ message?: string }>(`/exam-subjects/${id}`, { method: "DELETE" });
+
+export const getClassExamSubjects = (classId: number) =>
+  apiRequest<ApiListResponse<ExamSubject> | ExamSubject[]>(
+    `/exam-subjects?classId=${classId}&isActive=true`,
+  );

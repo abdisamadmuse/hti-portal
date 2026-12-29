@@ -215,10 +215,23 @@ test("Assessment headings reflect combined, separate and mixed marks", () => {
   assert.equal(maximumLabel("theoryMaxMarks", true), "Theory Maximum Marks");
 });
 
-test("Class 40 uses subject eligibility independently of teacher assignments", () => {
+test("Exam eligibility includes unassigned department subjects", () => {
   const formTwo = { id: 40, departmentId: { id: 5 } };
   assert(cfg.subjectAppliesToClass(general, formTwo));
   assert(cfg.subjectAppliesToClass(core, formTwo));
   assert(!cfg.subjectAppliesToClass({ ...core, departmentId: 8 }, formTwo));
   assert(cfg.subjectAppliesToClass({ ...core, isActive: false }, formTwo));
+});
+
+test("Class filter excludes other forms and deduplicates subjects across exams", () => {
+  assert.equal(api.getClassExamSubjects(40).path, "/exam-subjects?classId=40&isActive=true");
+  const row = { classId: 40, departmentId: 5, subjectId: 8, isActive: true };
+  const assignments = [
+    row,
+    { ...row, classId: { _id: 40 }, subjectId: { id: 8 } },
+    { ...row, classId: 41, subjectId: 9 },
+    { ...row, isActive: false, subjectId: 10 },
+  ];
+  assert.deepEqual([...cfg.classSubjectIds(assignments, 40)], [8]);
+  assert.equal(cfg.classSubjectIds(assignments, 42).size, 0);
 });

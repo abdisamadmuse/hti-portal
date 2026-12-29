@@ -220,3 +220,12 @@ export function subjectInfo(a: ExamSubject, subjects: Subject[]) {
     }
   );
 }
+
+export function classSubjectIds(assignments: ExamSubject[], classId: number) {
+  return new Set(
+    assignments
+      .filter((row) => row.isActive && id(row.classId) === classId)
+      .map((row) => id(row.subjectId))
+      .filter(Boolean),
+  );
+}

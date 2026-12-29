@@ -1,9 +1,10 @@
+import { getClassExamSubjects } from "@/services/examSubjectService";
 import { AssessmentFields, CombinePrompt } from "@/components/AssessmentFields";
 import { marksColumns } from "@/lib/exam-assessment";
 import {
   combinedMaximum,
   combinedSettings,
-  subjectAppliesToClass,
+  classSubjectIds,
   subjectPayload,
   display,
   validate,
@@ -110,6 +111,13 @@ export function SubjectsPage() {
       (departmentFilter === "all" || String(idOf(item.departmentId)) === departmentFilter),
   );
   const selectedClass = classes.find((item) => String(idOf(item)) === classFilter);
+  const classId = Number(idOf(selectedClass));
+  const classSubjectsQ = useQuery({
+    queryKey: ["exams", "class-subjects", classId],
+    queryFn: () => getClassExamSubjects(classId),
+    enabled: !!classId,
+  });
+  const assignedIds = classSubjectIds(list(classSubjectsQ.data), classId);
   const departmentsQ = useQuery({
     queryKey: ["departments"],
     queryFn: () => apiRequest<ApiListResponse<Department> | Department[]>("/departments"),
@@ -210,7 +218,7 @@ export function SubjectsPage() {
       matchesSearch &&
       (classFilter === "all"
         ? departmentFilter === "all" || String(idOf(item.departmentId)) === departmentFilter
-        : selectedClass && subjectAppliesToClass(item, selectedClass)) &&
+        : assignedIds.has(Number(idOf(item)))) &&
       (typeFilter === "all" || item.subjectType === typeFilter) &&
       (statusFilter === "all" || String(item.isActive) === statusFilter)
     );
@@ -237,9 +245,15 @@ export function SubjectsPage() {
       {departmentsQ.isError && <ErrorAlert error={departmentsQ.error} />}
       {classesQ.isError && <ErrorAlert error={classesQ.error} />}
       <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Total Subjects" value={subjects.length} />
-        <Stat label="General" value={subjects.filter((x) => x.subjectType === "General").length} />
-        <Stat label="Core" value={subjects.filter((x) => x.subjectType === "Core").length} />
+        <Stat label="Total Subjects" value={filteredSubjects.length} />
+        <Stat
+          label="General"
+          value={filteredSubjects.filter((x) => x.subjectType === "General").length}
+        />
+        <Stat
+          label="Core"
+          value={filteredSubjects.filter((x) => x.subjectType === "Core").length}
+        />
       </div>
       <Card>
         <DataTableToolbar
@@ -330,13 +344,24 @@ export function SubjectsPage() {
         </DataTableToolbar>
         {selectedClass && (
           <p className="px-4 py-2 text-sm text-muted-foreground">
-            Showing eligible subjects for {selectedClass.name}: general subjects and core subjects
-            from its department.
+            Showing subjects assigned to {selectedClass.name} across its exams.
           </p>
         )}
         <CardContent className="p-0">
-          {subjectsQ.isPending || (classFilter !== "all" && classesQ.isPending) ? (
+          {selectedClass && classSubjectsQ.isError ? (
+            <ErrorAlert error={classSubjectsQ.error} />
+          ) : subjectsQ.isPending ||
+            (classFilter !== "all" && classesQ.isPending) ||
+            (selectedClass && classSubjectsQ.isPending) ? (
             <Empty text="Loading subjects..." />
+          ) : selectedClass && !assignedIds.size ? (
+            <Empty
+              text={
+                "No active subjects assigned to " +
+                selectedClass.name +
+                " in Examinations ? Exam Subjects."
+              }
+            />
           ) : filteredSubjects.length === 0 ? (
             <Empty
               text={
