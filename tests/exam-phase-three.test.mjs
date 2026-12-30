@@ -11,6 +11,17 @@ const excel = load("lib/marks-import", {
 });
 const c = { hasTheory: true, theoryMaxMarks: 70, passMark: 40, totalMaxMarks: 70 };
 const d = { ...m.baseline(), theory: "40" };
+test("Marks Entry keeps valid subjects when a class has missing subject references", () => {
+  const selection = m.marksSearch({ year: 5, term: 4, examId: 11, department: 2, classId: 27 });
+  const valid = [{ classId: 27, subjectId: { id: 7, code: "ENG" } }, { classId: 27, subjectId: 8 }];
+  const result = m.classAssignments([
+    ...valid,
+    { classId: 27, subjectId: null },
+    { classId: 27 },
+    { classId: 28, subjectId: null },
+  ], selection.classId);
+  assert.deepEqual(result, { subjects: valid, missing: 2 });
+});
 test("Four assessment layouts include only enabled fields and use configured pass marks", () => {
   for (const hasPractical of [false, true])
     for (const hasMonthlyAssessment of [false, true]) {

@@ -35,6 +35,7 @@ import { classLabel, display } from "@/lib/exam-configuration";
 import {
   canDownloadTemplate,
   canEnter,
+  classAssignments,
   components,
   type Selection,
   type Mode,
@@ -170,11 +171,11 @@ export function MarksPage({
     enabled: annual && !!target,
   });
   const section = sections.data?.find((c) => id(c) === s.section);
-  const assignments = active.filter((a) => target && id(a.classId) === id(target));
+  const { subjects: assignments, missing } = classAssignments(active, id(target));
   const subject =
     mode === "single" ? assignments.find((a) => id(a.subjectId) === s.subjectId) : undefined;
   const subjectName = (a: (typeof active)[number]) =>
-    [label(a.subjectId), typeof a.subjectId === "object" && a.subjectId.code]
+    [label(a.subjectId), typeof a.subjectId === "object" && a.subjectId?.code]
       .filter(Boolean)
       .join(" · ");
   const change = (next: Selection) =>
@@ -376,6 +377,11 @@ export function MarksPage({
           )
         )}
       </fieldset>
+      {mode === "single" && missing > 0 && (
+        <Notice error>
+          Some assignments have no valid subject. Review this class in Exam Subjects.
+        </Notice>
+      )}
       {exam && (
         <div className="student-table-card flex flex-wrap items-center gap-2 border bg-gradient-to-r from-emerald-50/60 to-white px-4 py-3 text-sm">
           <Status status={classPublished(exam, id(target)) ? "Published" : exam.status} />

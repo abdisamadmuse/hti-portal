@@ -42,6 +42,14 @@ export function marksSearch(input: Record<string, unknown>): Selection {
   if (input.mode === "annual" || input.mode === "class") out.mode = input.mode;
   return out;
 }
+export function classAssignments(active: ExamSubject[], classId: number) {
+  const assigned = active.filter((a) => classId && id(a.classId) === classId);
+  const subjects = assigned.filter((a) => {
+    const key = id(a.subjectId);
+    return Number.isSafeInteger(key) && key > 0;
+  });
+  return { subjects, missing: assigned.length - subjects.length };
+}
 export const canEnter = (exam?: Exam) => exam?.status === "Open" && !exam.resultsPublished;
 export function canDownloadTemplate(exam: Exam | undefined, mode: Mode, second?: Exam) {
   if (mode === "annual") return canEnter(exam) && canEnter(second);
