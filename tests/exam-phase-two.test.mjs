@@ -20,6 +20,32 @@ const general = {
   monthlyAssessmentMaxMarks: "29.85",
 };
 const core = { ...general, subjectType: "Core", departmentId: 5, hasPractical: true };
+test("Form Two combines four general and four department subjects without class assignments", () => {
+  const common = [1, 2, 3, 4].map((id) => ({ ...general, id }));
+  const agriculture = ["HAM", "ASA", "WBL", "ENV"].map((code, i) => ({
+    ...core,
+    code,
+    id: 10 + i,
+    departmentId: i ? { id: 5 } : null,
+  }));
+  const other = { ...core, id: 20, departmentId: 8 };
+  const catalog = [...common, agriculture[1], other];
+  const subjects = cfg.assignmentCatalog(
+    catalog,
+    [...agriculture, other, { ...core, id: 21, isActive: false }],
+    5,
+  );
+  assert.deepEqual(
+    subjects.filter((s) => cfg.eligible(s, target, 7)).map(exam.id),
+    [1, 2, 3, 4, 11, 10, 12, 13],
+  );
+  const mechanic = { ...target, departmentId: 8 };
+  assert.deepEqual(
+    subjects.filter((s) => cfg.eligible(s, mechanic, 7)).map(exam.id),
+    [1, 2, 3, 4, 20],
+  );
+  assert.deepEqual(cfg.assignmentCatalog(catalog, [], 5), catalog);
+});
 const saved = {
   ...general,
   id: 101,

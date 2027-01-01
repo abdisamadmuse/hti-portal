@@ -2,12 +2,15 @@ import { AssessmentFields } from "@/components/AssessmentFields";
 import { differentMode, modeMismatch } from "@/lib/exam-configuration";
 import { classLabel } from "@/lib/exam-configuration";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getCoreSubjects } from "@/lib/subjects-api";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ApiError } from "@/lib/api";
 import { id, label, rows } from "@/lib/exam-api";
 import {
+  assignmentCatalog,
   eligible,
   payload,
   plan,
@@ -43,9 +46,19 @@ export function AssignmentDialog({
   const year = id(w.exam.academicYearId);
   const source = w.list.filter((a) => id(a.classId) === id(target));
   const assigned = new Set(source.map((a) => id(a.subjectId)));
-  const choices = w.subjects.filter(
+  const departmentId = id(target.departmentId);
+  const core = useQuery({
+    queryKey: ["exams", "subjects", "core", departmentId],
+    queryFn: () => getCoreSubjects(departmentId),
+    enabled: !!departmentId,
+    retry: false,
+  });
+  const subjects = assignmentCatalog(w.subjects, rows(core.data), departmentId);
+  const available = subjects.filter((s) => eligible(s, target, year));
+  const coreCount = available.filter((s) => s.subjectType === "Core").length;
+  const loading = !!departmentId && core.isPending;
+  const choices = available.filter(
     (s) =>
-      eligible(s, target, year) &&
       (filter === "all" || (filter === "new" ? !assigned.has(id(s)) : s.subjectType === filter)) &&
       (s.code + " " + s.name).toLowerCase().includes(search.toLowerCase().trim()),
   );
@@ -53,7 +66,7 @@ export function AssignmentDialog({
     (c) => c.isActive && id(c) !== id(target) && id(c.academicYearId) === year,
   );
   const entries = Object.entries(chosen);
-  const find = (key: number) => w.subjects.find((s) => id(s) === key);
+  const find = (key: number) => subjects.find((s) => id(s) === key);
   const plans = copy
     ? targets
         .filter((t) => dest.includes(id(t)))
@@ -203,6 +216,22 @@ export function AssignmentDialog({
               <strong>1 · Select subjects</strong>
               <span className="text-sm">{entries.length} selected</span>
             </div>
+            {loading ? (
+              <Notice>Loading department subjects…</Notice>
+            ) : core.isError ? (
+              <Notice error>
+                Could not load department subjects. Showing the available catalog.{" "}
+                <button className="underline" onClick={() => void core.refetch()}>
+                  Retry
+                </button>
+              </Notice>
+            ) : !coreCount ? (
+              <Notice>No active Core subjects found for this department.</Notice>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {available.length - coreCount} General · {coreCount} Core
+              </p>
+            )}
             <div className="grid gap-2 sm:grid-cols-[1fr_12rem]">
               <Input
                 aria-label="Find subject"
@@ -222,6 +251,7 @@ export function AssignmentDialog({
               <Button
                 size="sm"
                 variant="outline"
+                disabled={loading}
                 onClick={() => {
                   const next = { ...chosen };
                   for (const s of choices) if (!assigned.has(id(s))) next[id(s)] ??= { ...s };
@@ -275,7 +305,9 @@ export function AssignmentDialog({
                   </label>
                 );
               })}
-              {!choices.length && <Notice>No eligible subjects match this selection.</Notice>}
+              {!loading && !choices.length && (
+                <Notice>No eligible subjects match this selection.</Notice>
+              )}
             </div>
           </>
         ) : (
@@ -356,7 +388,7 @@ export function AssignmentDialog({
           )}
           {!review ? (
             <Button
-              disabled={copy ? !valid.length : !entries.length}
+              disabled={loading || (copy ? !valid.length : !entries.length)}
               onClick={() => setReview(true)}
             >
               {copy ? "Review Copy" : "Review Selected Subjects"}

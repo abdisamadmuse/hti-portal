@@ -98,6 +98,20 @@ export function differentMode(saved: unknown, requested: Settings) {
     !!saved.hasPractical !== !!requested.hasPractical
   );
 }
+// Only the department-scoped endpoint can supply a missing department reference.
+export function assignmentCatalog(catalog: Subject[], core: Subject[], departmentId: number) {
+  const subjects = new Map(catalog.filter((s) => id(s)).map((s) => [id(s), s]));
+  for (const s of core) {
+    const key = id(s);
+    if (!key || !departmentId || s.subjectType !== "Core") continue;
+    const existing = subjects.get(key);
+    const department = id(s.departmentId) || id(existing?.departmentId);
+    if (department && department !== departmentId) continue;
+    subjects.set(key, { ...existing, ...s, departmentId });
+  }
+  return [...subjects.values()];
+}
+
 export const subjectAppliesToClass = (s: Subject, c: SchoolClass) =>
   s.subjectType === "General" ||
   (s.subjectType === "Core" && !!id(c.departmentId) && id(s.departmentId) === id(c.departmentId));
